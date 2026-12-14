@@ -485,7 +485,11 @@ export class RequestContext {
  */
 function errorDescription(error: unknown): string {
 	const message = error instanceof Error ? error.message : String(error);
-	return message.replace(/\s*[\r\n]+\s*/g, " ").trim();
+	return message
+		.split(/[\r\n]+/)
+		.map((line) => line.trim())
+		.filter((line) => line !== "")
+		.join(" ");
 }
 
 /**
