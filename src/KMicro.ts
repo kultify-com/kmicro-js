@@ -360,7 +360,7 @@ export class Kmicro implements Callable {
 						);
 						span.recordException(error_ as Error);
 						const code = error_ instanceof ServiceError ? error_.code : 500;
-						message.respondError(code, (error_ as Error).message);
+						message.respondError(code, errorDescription(error_));
 						span.setStatus({ code: SpanStatusCode.ERROR });
 					} finally {
 						span.end();
@@ -476,6 +476,16 @@ export class RequestContext {
 			options,
 		);
 	}
+}
+
+/**
+ * errorDescription is the one-line text an error answer carries in its
+ * Nats-Service-Error header: a header value cannot hold a line break, and a
+ * message such as a ZodError's spans several lines.
+ */
+function errorDescription(error: unknown): string {
+	const message = error instanceof Error ? error.message : String(error);
+	return message.replace(/\s*[\r\n]+\s*/g, " ").trim();
 }
 
 /**

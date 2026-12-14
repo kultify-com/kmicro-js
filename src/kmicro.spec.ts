@@ -174,4 +174,21 @@ describe("kmicro", () => {
 		expect((error as CallError).code).toBe("500");
 		expect((error as CallError).isClientError()).toBe(false);
 	});
+
+	it("should answer a handler error whose message spans several lines", async () => {
+		node.addEndpoint("invalid", async () => {
+			throw new Error(
+				"invalid template:\r\n  steps.5.params: Expected object,\n  received null",
+			);
+		});
+
+		const error = await node
+			.call(`${serviceName}.invalid`, new Uint8Array(), { timeout: 2000 })
+			.catch((error_: unknown) => error_);
+		expect(error).toBeInstanceOf(CallError);
+		expect((error as CallError).code).toBe("500");
+		expect((error as CallError).description).toBe(
+			"invalid template: steps.5.params: Expected object, received null",
+		);
+	});
 });
