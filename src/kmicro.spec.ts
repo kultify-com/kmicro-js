@@ -191,4 +191,20 @@ describe("kmicro", () => {
 			"invalid template: steps.5.params: Expected object, received null",
 		);
 	});
+
+	it("should answer promptly a handler error with a long run of spaces", async () => {
+		const spaces = " ".repeat(100_000);
+		node.addEndpoint("padded", async () => {
+			throw new Error(`padded${spaces}message\nsecond line`);
+		});
+
+		const started = performance.now();
+		const error = await node
+			.call(`${serviceName}.padded`, new Uint8Array(), { timeout: 5000 })
+			.catch((error_: unknown) => error_);
+		expect(performance.now() - started).toBeLessThan(1000);
+		expect((error as CallError).description).toBe(
+			`padded${spaces}message second line`,
+		);
+	});
 });
